@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!app/
+!app/**
+!tests/
+!tests/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/uploads/
+**/*.bak
