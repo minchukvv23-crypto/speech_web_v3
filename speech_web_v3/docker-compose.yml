@@ -1,14 +1,25 @@
 services:
   speech-core:
     build: .
-    container_name: speech-core
     working_dir: /workspace
+    command: ["python", "-m", "app.web"]
+    environment:
+      GIGAAM_URL: http://gigaam:8000
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
     volumes:
-      - ./:/workspace
+      - ./app:/workspace/app:ro
+      - ./tests:/workspace/tests:ro
+      - speech_cache:/root/.cache
     ports:
-      - "5000:5000"
-    stdin_open: true
-    tty: true
+      - "127.0.0.1:5000:5000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:5000/"]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+    shm_size: "2gb"
     deploy:
       resources:
         reservations:
@@ -16,3 +27,32 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+
+  gigaam:
+    build:
+      context: ./gigaam_service
+    environment:
+      GIGAAM_MODEL: v3_e2e_rnnt
+      GIGAAM_DEVICE: cuda
+    volumes:
+      - gigaam_cache:/root/.cache
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+    shm_size: "2gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  speech_cache:
+  gigaam_cache:

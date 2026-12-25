@@ -122,8 +122,7 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
-
-    .btn-secondary {
+.btn-secondary {
       background: #2a3540;
     }
 
@@ -207,6 +206,20 @@
     }
 
     .hidden { display: none; }
+    .mode-card:has(input:checked) { border-color: #599aff; background: #152338; }
+    .mode-card input { accent-color: #599aff; }
+    .policy { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+    #decision {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 3px solid #599aff;
+      background: #11171c;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    #decision.review { border-color: #ffbf66; color: #ffdbac; }
+
 
     @media (max-width: 640px) {
       .wrap {
@@ -243,42 +256,120 @@
         <input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.flac,.ogg" />
       </div>
 
-      <div class="section-title">Режим улучшения аудио</div>
+      <div class="section-title">Выбор улучшения</div>
+      <div class="modes policy" role="group" aria-label="Выбор улучшения">
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="enhancementPolicy" value="manual" checked />
+            Вручную
+          </div>
+          <div class="mode-desc">Задайте обработку отдельно для текста и спикеров.</div>
+        </label>
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="enhancementPolicy" value="auto" />
+            Автоматически
+          </div>
+          <div class="mode-desc">Система оценит речь и фон, подберёт два режима и объяснит выбор.</div>
+        </label>
+      </div>
+      <div id="decision" class="hidden" role="status" aria-live="polite"></div>
+
+      <div class="section-title manual-title">Улучшение для текста</div>
       <div class="modes">
         <label class="mode-card">
           <div class="mode-title">
-            <input type="radio" name="enhanceMode" value="none" checked />
+            <input type="radio" name="asrEnhanceMode" value="none" checked />
             Без улучшения
           </div>
           <div class="mode-desc">
-            Для уже чистых записей, хороших микрофонов и случаев, когда не хочется лишней обработки перед распознаванием.
+            Для распознавания текста оставляем запись максимально естественной, чтобы не ломать речь фильтрами.
           </div>
         </label>
 
         <label class="mode-card">
           <div class="mode-title">
-            <input type="radio" name="enhanceMode" value="medium" />
+            <input type="radio" name="asrEnhanceMode" value="medium" />
             Среднее улучшение
           </div>
           <div class="mode-desc">
-            Для обычных разговоров, голосовых сообщений, звонков и умеренного фонового шума. Базовый универсальный режим.
+            Осторожная обработка для тихих или слегка шумных записей, если оригинал плохо распознаётся.
           </div>
         </label>
 
         <label class="mode-card">
           <div class="mode-title">
-            <input type="radio" name="enhanceMode" value="strong" />
+            <input type="radio" name="asrEnhanceMode" value="strong" />
             Усиленное улучшение
           </div>
           <div class="mode-desc">
-            Для сложных записей: улица, шумный фон, слабый голос, телефонный разговор с помехами. Может звучать жестче, но лучше чистит шум.
+            Экспериментальный режим для сложных записей. Может помочь, но иногда ухудшает текст.
+          </div>
+        </label>
+      </div>
+
+      <div class="section-title">Модель транскрибации</div>
+      <div class="modes">
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="asrEngine" value="whisper" checked />
+            Whisper
+          </div>
+          <div class="mode-desc">
+            Мультиязычная модель. Подходит для русского и других языков,
+            а также для записей со смешанной речью.
+          </div>
+        </label>
+
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="asrEngine" value="gigaam" />
+            GigaAM
+          </div>
+          <div class="mode-desc">
+            Модель, оптимизированная для распознавания русской речи.
+            Рекомендуется для русскоязычных записей;
+            качество на других языках может быть ограничено.
+          </div>
+        </label>
+      </div>
+
+      <div class="section-title manual-title">Улучшение для спикеров</div>
+      <div class="modes">
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="diarizationEnhanceMode" value="none" />
+            Без улучшения
+          </div>
+          <div class="mode-desc">
+            Для чистых записей, где голоса хорошо различимы без дополнительной обработки.
+          </div>
+        </label>
+
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="diarizationEnhanceMode" value="medium" checked />
+            Среднее улучшение
+          </div>
+          <div class="mode-desc">
+            Рекомендуемый режим для диаризации: помогает убрать часть шума и стабильнее определить говорящих.
+          </div>
+        </label>
+
+        <label class="mode-card">
+          <div class="mode-title">
+            <input type="radio" name="diarizationEnhanceMode" value="strong" />
+            Усиленное улучшение
+          </div>
+          <div class="mode-desc">
+            Для шумных записей, где без обработки сложно отделить речь и определить спикеров.
           </div>
         </label>
       </div>
 
       <div class="actions">
         <button id="startBtn">Запустить</button>
-        <button id="downloadBtn" class="btn-secondary hidden">Скачать .txt</button>
+<button id="downloadBtn" class="btn-secondary hidden">Скачать .txt</button>
         <button id="deleteBtn" class="btn-danger hidden">Удалить всё</button>
       </div>
 
@@ -322,19 +413,91 @@
     let pollTimer = null;
     let currentJobId = null;
 
-    function getEnhanceMode() {
-      const selected = document.querySelector('input[name="enhanceMode"]:checked');
-      return selected ? selected.value : "none";
+    function getRadioValue(name, fallback = "none") {
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      return selected ? selected.value : fallback;
     }
 
-    function resetMessages() {
+    function getAsrEnhanceMode() {
+      return getRadioValue("asrEnhanceMode", "none");
+    }
+
+    function getDiarizationEnhanceMode() {
+      return getRadioValue("diarizationEnhanceMode", "medium");
+    }
+
+
+    function getAsrEngine() {
+      return getRadioValue("asrEngine", "whisper");
+    }
+
+function resetMessages() {
       successBox.classList.add("hidden");
       successBox.textContent = "";
       errorBox.classList.add("hidden");
       errorBox.textContent = "";
     }
 
+    const decision = document.getElementById("decision");
+    const policies = document.querySelectorAll('input[name="enhancementPolicy"]');
+
+    function syncPolicy() {
+      const auto = getRadioValue("enhancementPolicy", "manual") === "auto";
+      document.querySelectorAll(".manual-title, .manual-title + .modes").forEach(el => {
+        el.classList.toggle("hidden", auto);
+      });
+      startBtn.textContent = auto ? "Подобрать и запустить" : "Запустить";
+    }
+
+    policies.forEach(input => input.addEventListener("change", () => {
+      decision.classList.add("hidden");
+      syncPolicy();
+    }));
+    syncPolicy();
+
+    function setBusy(busy) {
+      startBtn.disabled = busy;
+      fileInput.disabled = busy;
+      downloadBtn.disabled = busy;
+      deleteBtn.disabled = busy;
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = busy);
+    }
+
+    const names = {none: "без улучшения", medium: "среднее", strong: "усиленное"};
+    const reasons = {
+      no_speech: "Речь не обнаружена. Проверьте запись или выберите другой файл.",
+      short_speech: "Для подбора нужно хотя бы 1 с речи.",
+      short_pause: "Для оценки фона нужно хотя бы 0,5 с пауз.",
+      clipping: "Возможна перегрузка сигнала. Проверьте уровень записи.",
+      low_contrast: "Речь слабо выделяется на фоне шума.",
+      medium_contrast: "Речь умеренно выделяется на фоне шума. Фильтр выбран только для спикеров.",
+      quiet: "Речь тихая даже при низком уровне фона.",
+      clear: "Речь хорошо выделяется на фоне пауз."
+    };
+
+    function showDecision(choice) {
+      if (!choice) return;
+      const review = choice.state === "review";
+      const lines = [
+        review ? "Нужна ручная настройка" :
+          `Текст — ${names[choice.asr]} · Спикеры — ${names[choice.diarization]}`,
+        reasons[choice.reason]
+      ];
+      if (Number.isFinite(choice.contrast_db)) {
+        lines.push(`Контраст: ${choice.contrast_db.toFixed(1)} дБ · Уровень речи: ${choice.speech_db.toFixed(1)} дБFS`);
+      }
+      if (review) {
+        lines.push("Обработка остановлена. Выберите режимы и нажмите «Запустить». Файл уже выбран.");
+      }
+      decision.classList.toggle("review", review);
+      decision.classList.remove("hidden");
+      decision.textContent = lines.join("\n");
+    }
+
+    fileInput.addEventListener("change", () => decision.classList.add("hidden"));
+
     function resetResult() {
+      decision.classList.add("hidden");
       resultBox.classList.add("hidden");
       resultBox.textContent = "";
       downloadBtn.classList.add("hidden");
@@ -358,6 +521,7 @@
       try {
         const res = await fetch(`/api/status/${jobId}`);
         const data = await res.json();
+        if (jobId !== currentJobId) return;
 
         if (!res.ok) {
           throw new Error(data.error || "Ошибка проверки статуса");
@@ -369,24 +533,49 @@
         statusText.textContent = data.status || "—";
         bar.style.width = `${data.progress || 0}%`;
 
+        showDecision(data.enhancement);
+        if (data.status === "review") {
+          clearTimeout(pollTimer);
+          setBusy(false);
+          document.querySelector('input[name="enhancementPolicy"][value="manual"]').checked = true;
+          for (const name of ["asrEnhanceMode", "diarizationEnhanceMode"]) {
+            document.querySelector(`input[name="${name}"][value="none"]`).checked = true;
+          }
+          syncPolicy();
+          statusText.textContent = "ожидание выбора";
+          currentJobId = null;
+          // The server already discarded the upload; release the status record.
+          fetch(`/api/delete/${jobId}`, {method: "POST"}).catch(() => {});
+          decision.scrollIntoView({block: "nearest"});
+          return;
+        }
+
         if (data.status === "done") {
-          clearInterval(pollTimer);
-          startBtn.disabled = false;
-          renderResult(data.result);
+          clearTimeout(pollTimer);
+          setBusy(false);
+          if (data.result?.segments?.length) {
+            renderResult(data.result);
+          } else {
+            successBox.textContent = "Не удалось получить текст. Проверьте запись и настройки.";
+            successBox.classList.remove("hidden");
+            deleteBtn.classList.remove("hidden");
+          }
           return;
         }
 
         if (data.status === "error") {
-          clearInterval(pollTimer);
-          startBtn.disabled = false;
+          clearTimeout(pollTimer);
+          setBusy(false);
           errorBox.textContent = data.error || "Неизвестная ошибка";
           errorBox.classList.remove("hidden");
           deleteBtn.classList.remove("hidden");
           return;
         }
+        pollTimer = setTimeout(() => pollStatus(jobId), 1200);
       } catch (err) {
-        clearInterval(pollTimer);
-        startBtn.disabled = false;
+        if (jobId !== currentJobId) return;
+        clearTimeout(pollTimer);
+        setBusy(false);
         errorBox.textContent = err.message;
         errorBox.classList.remove("hidden");
       }
@@ -403,6 +592,7 @@
 
       resetMessages();
       resetResult();
+      clearTimeout(pollTimer);
 
       statusBox.classList.remove("hidden");
       stageText.textContent = "Загрузка файла";
@@ -410,12 +600,15 @@
       statusText.textContent = "queued";
       bar.style.width = "0%";
 
-      startBtn.disabled = true;
+      setBusy(true);
       currentJobId = null;
 
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("enhance_mode", getEnhanceMode());
+      formData.append("enhancement_policy", getRadioValue("enhancementPolicy", "manual"));
+      formData.append("asr_enhance_mode", getAsrEnhanceMode());
+      formData.append("diarization_enhance_mode", getDiarizationEnhanceMode());
+      formData.append("asr_engine", getAsrEngine());
 
       try {
         const res = await fetch("/api/upload", {
@@ -430,10 +623,9 @@
         }
 
         currentJobId = data.job_id;
-        pollTimer = setInterval(() => pollStatus(currentJobId), 1200);
         pollStatus(currentJobId);
       } catch (err) {
-        startBtn.disabled = false;
+        setBusy(false);
         errorBox.textContent = err.message;
         errorBox.classList.remove("hidden");
       }
@@ -465,6 +657,7 @@
       resetMessages();
 
       try {
+        setBusy(true);
         const res = await fetch(`/api/delete/${currentJobId}`, {
           method: "POST"
         });
@@ -476,11 +669,14 @@
         }
 
         if (pollTimer) {
-          clearInterval(pollTimer);
+          clearTimeout(pollTimer);
         }
 
         currentJobId = null;
-        startBtn.disabled = false;
+        resetResult();
+        statusBox.classList.add("hidden");
+        fileInput.value = "";
+        setBusy(false);
         downloadBtn.classList.add("hidden");
         deleteBtn.classList.add("hidden");
         statusText.textContent = "deleted";
@@ -489,6 +685,8 @@
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.classList.remove("hidden");
+      } finally {
+        setBusy(false);
       }
     });
   </script>
